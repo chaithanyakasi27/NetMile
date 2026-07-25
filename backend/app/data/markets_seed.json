@@ -1,0 +1,893 @@
+{
+  "Atlanta, GA": {
+    "city": "Atlanta, GA",
+    "score": 57.1,
+    "loadsPerDay": 24,
+    "avgRatePerMile": 2.53,
+    "lat": 33.749,
+    "lng": -84.388,
+    "description": "Moderate truck market — plan reload in advance (FAF5.7.1 real data)"
+  },
+  "Salt Lake City, UT": {
+    "city": "Salt Lake City, UT",
+    "score": 42.3,
+    "loadsPerDay": 11,
+    "avgRatePerMile": 2.47,
+    "lat": 40.7608,
+    "lng": -111.891,
+    "description": "Moderate truck market — plan reload in advance (FAF5.7.1 real data)"
+  },
+  "Fort Worth, TX": {
+    "city": "Fort Worth, TX",
+    "score": 100.0,
+    "loadsPerDay": 62,
+    "avgRatePerMile": 2.7,
+    "lat": 32.7555,
+    "lng": -97.3308,
+    "description": "Top-tier truck freight hub — reload fast, rates strong (FAF5.7.1 real data)"
+  },
+  "Chicago, IL": {
+    "city": "Chicago, IL",
+    "score": 70.3,
+    "loadsPerDay": 35,
+    "avgRatePerMile": 2.58,
+    "lat": 41.8781,
+    "lng": -87.6298,
+    "description": "Active truck freight market — good reload availability (FAF5.7.1 real data)"
+  },
+  "Austin, TX": {
+    "city": "Austin, TX",
+    "score": 61.3,
+    "loadsPerDay": 28,
+    "avgRatePerMile": 2.55,
+    "lat": 30.2672,
+    "lng": -97.7431,
+    "description": "Active truck freight market — good reload availability (FAF5.7.1 real data)"
+  },
+  "Toledo, OH": {
+    "city": "Toledo, OH",
+    "score": 65,
+    "loadsPerDay": 127,
+    "avgRatePerMile": 2.66,
+    "lat": 41.6528,
+    "lng": -83.5379,
+    "description": "891 active loads in dataset"
+  },
+  "Minneapolis, MN": {
+    "city": "Minneapolis, MN",
+    "score": 55.3,
+    "loadsPerDay": 22,
+    "avgRatePerMile": 2.52,
+    "lat": 44.9778,
+    "lng": -93.265,
+    "description": "Moderate truck market — plan reload in advance (FAF5.7.1 real data)"
+  },
+  "Tacoma, WA": {
+    "city": "Tacoma, WA",
+    "score": 58,
+    "loadsPerDay": 97,
+    "avgRatePerMile": 2.4,
+    "lat": 47.2529,
+    "lng": -122.4443,
+    "description": "682 active loads in dataset"
+  },
+  "Houston, TX": {
+    "city": "Houston, TX",
+    "score": 85.7,
+    "loadsPerDay": 49,
+    "avgRatePerMile": 2.64,
+    "lat": 29.7604,
+    "lng": -95.3698,
+    "description": "Top-tier truck freight hub — reload fast, rates strong (FAF5.7.1 real data)"
+  },
+  "Des Moines, IA": {
+    "city": "Des Moines, IA",
+    "score": 62,
+    "loadsPerDay": 119,
+    "avgRatePerMile": 2.44,
+    "lat": 41.5868,
+    "lng": -93.625,
+    "description": "835 active loads in dataset"
+  },
+  "Springfield, MO": {
+    "city": "Springfield, MO",
+    "score": 57,
+    "loadsPerDay": 84,
+    "avgRatePerMile": 2.46,
+    "lat": 37.209,
+    "lng": -93.2923,
+    "description": "591 active loads in dataset"
+  },
+  "Tampa, FL": {
+    "city": "Tampa, FL",
+    "score": 40.2,
+    "loadsPerDay": 9,
+    "avgRatePerMile": 2.46,
+    "lat": 27.9506,
+    "lng": -82.4572,
+    "description": "Moderate truck market — plan reload in advance (FAF5.7.1 real data)"
+  },
+  "Harrisburg, PA": {
+    "city": "Harrisburg, PA",
+    "score": 82,
+    "loadsPerDay": 233,
+    "avgRatePerMile": 2.81,
+    "lat": 40.2732,
+    "lng": -76.8867,
+    "description": "1631 active loads in dataset"
+  },
+  "Fontana, CA": {
+    "city": "Fontana, CA",
+    "score": 75,
+    "loadsPerDay": 190,
+    "avgRatePerMile": 2.65,
+    "lat": 34.0922,
+    "lng": -117.435,
+    "description": "1329 active loads in dataset"
+  },
+  "Denver, CO": {
+    "city": "Denver, CO",
+    "score": 43.7,
+    "loadsPerDay": 12,
+    "avgRatePerMile": 2.47,
+    "lat": 39.7392,
+    "lng": -104.9903,
+    "description": "Moderate truck market — plan reload in advance (FAF5.7.1 real data)"
+  },
+  "Los Angeles, CA": {
+    "city": "Los Angeles, CA",
+    "score": 98.1,
+    "loadsPerDay": 60,
+    "avgRatePerMile": 2.69,
+    "lat": 34.0522,
+    "lng": -118.2437,
+    "description": "Top-tier truck freight hub — reload fast, rates strong (FAF5.7.1 real data)"
+  },
+  "Stockton, CA": {
+    "city": "Stockton, CA",
+    "score": 70,
+    "loadsPerDay": 158,
+    "avgRatePerMile": 2.73,
+    "lat": 37.9577,
+    "lng": -121.2908,
+    "description": "1109 active loads in dataset"
+  },
+  "Detroit, MI": {
+    "city": "Detroit, MI",
+    "score": 51.5,
+    "loadsPerDay": 19,
+    "avgRatePerMile": 2.51,
+    "lat": 42.3314,
+    "lng": -83.0458,
+    "description": "Moderate truck market — plan reload in advance (FAF5.7.1 real data)"
+  },
+  "Sacramento, CA": {
+    "city": "Sacramento, CA",
+    "score": 39.2,
+    "loadsPerDay": 8,
+    "avgRatePerMile": 2.46,
+    "lat": 38.5816,
+    "lng": -121.4944,
+    "description": "Thin truck market — deadhead risk, negotiate rate premium (FAF5.7.1 real data)"
+  },
+  "Grand Rapids, MI": {
+    "city": "Grand Rapids, MI",
+    "score": 37.0,
+    "loadsPerDay": 6,
+    "avgRatePerMile": 2.45,
+    "lat": 42.9634,
+    "lng": -85.6681,
+    "description": "Thin truck market — deadhead risk, negotiate rate premium (FAF5.7.1 real data)"
+  },
+  "Charleston, SC": {
+    "city": "Charleston, SC",
+    "score": 34.3,
+    "loadsPerDay": 5,
+    "avgRatePerMile": 2.44,
+    "lat": 32.7765,
+    "lng": -79.9311,
+    "description": "Thin truck market — deadhead risk, negotiate rate premium (FAF5.7.1 real data)"
+  },
+  "Long Beach, CA": {
+    "city": "Long Beach, CA",
+    "score": 79,
+    "loadsPerDay": 214,
+    "avgRatePerMile": 2.59,
+    "lat": 33.7701,
+    "lng": -118.1937,
+    "description": "1496 active loads in dataset"
+  },
+  "Memphis, TN": {
+    "city": "Memphis, TN",
+    "score": 33.9,
+    "loadsPerDay": 5,
+    "avgRatePerMile": 2.44,
+    "lat": 35.1495,
+    "lng": -90.049,
+    "description": "Thin truck market — deadhead risk, negotiate rate premium (FAF5.7.1 real data)"
+  },
+  "Newark, NJ": {
+    "city": "Newark, NJ",
+    "score": 73,
+    "loadsPerDay": 176,
+    "avgRatePerMile": 2.77,
+    "lat": 40.7357,
+    "lng": -74.1724,
+    "description": "1230 active loads in dataset"
+  },
+  "St. Louis, MO": {
+    "city": "St. Louis, MO",
+    "score": 34.6,
+    "loadsPerDay": 5,
+    "avgRatePerMile": 2.44,
+    "lat": 38.627,
+    "lng": -90.1994,
+    "description": "Thin truck market — deadhead risk, negotiate rate premium (FAF5.7.1 real data)"
+  },
+  "New Orleans, LA": {
+    "city": "New Orleans, LA",
+    "score": 40.2,
+    "loadsPerDay": 9,
+    "avgRatePerMile": 2.46,
+    "lat": 29.9511,
+    "lng": -90.0715,
+    "description": "Moderate truck market — plan reload in advance (FAF5.7.1 real data)"
+  },
+  "Fresno, CA": {
+    "city": "Fresno, CA",
+    "score": 33.0,
+    "loadsPerDay": 5,
+    "avgRatePerMile": 2.43,
+    "lat": 36.7378,
+    "lng": -119.7871,
+    "description": "Thin truck market — deadhead risk, negotiate rate premium (FAF5.7.1 real data)"
+  },
+  "Joliet, IL": {
+    "city": "Joliet, IL",
+    "score": 76,
+    "loadsPerDay": 196,
+    "avgRatePerMile": 2.54,
+    "lat": 41.525,
+    "lng": -88.0817,
+    "description": "1374 active loads in dataset"
+  },
+  "Hartford, CT": {
+    "city": "Hartford, CT",
+    "score": 58,
+    "loadsPerDay": 84,
+    "avgRatePerMile": 2.83,
+    "lat": 41.7637,
+    "lng": -72.6851,
+    "description": "587 active loads in dataset"
+  },
+  "Spokane, WA": {
+    "city": "Spokane, WA",
+    "score": 54,
+    "loadsPerDay": 68,
+    "avgRatePerMile": 2.43,
+    "lat": 47.6588,
+    "lng": -117.426,
+    "description": "476 active loads in dataset"
+  },
+  "Seattle, WA": {
+    "city": "Seattle, WA",
+    "score": 55.3,
+    "loadsPerDay": 22,
+    "avgRatePerMile": 2.52,
+    "lat": 47.6062,
+    "lng": -122.3321,
+    "description": "Moderate truck market — plan reload in advance (FAF5.7.1 real data)"
+  },
+  "Cincinnati, OH": {
+    "city": "Cincinnati, OH",
+    "score": 32.1,
+    "loadsPerDay": 5,
+    "avgRatePerMile": 2.43,
+    "lat": 39.1031,
+    "lng": -84.512,
+    "description": "Thin truck market — deadhead risk, negotiate rate premium (FAF5.7.1 real data)"
+  },
+  "Portland, OR": {
+    "city": "Portland, OR",
+    "score": 44.8,
+    "loadsPerDay": 13,
+    "avgRatePerMile": 2.48,
+    "lat": 45.5152,
+    "lng": -122.6784,
+    "description": "Moderate truck market — plan reload in advance (FAF5.7.1 real data)"
+  },
+  "Baton Rouge, LA": {
+    "city": "Baton Rouge, LA",
+    "score": 36.9,
+    "loadsPerDay": 6,
+    "avgRatePerMile": 2.45,
+    "lat": 30.4515,
+    "lng": -91.1871,
+    "description": "Thin truck market — deadhead risk, negotiate rate premium (FAF5.7.1 real data)"
+  },
+  "San Francisco, CA": {
+    "city": "San Francisco, CA",
+    "score": 58.4,
+    "loadsPerDay": 25,
+    "avgRatePerMile": 2.53,
+    "lat": 37.7749,
+    "lng": -122.4194,
+    "description": "Moderate truck market — plan reload in advance (FAF5.7.1 real data)"
+  },
+  "Providence, RI": {
+    "city": "Providence, RI",
+    "score": 57,
+    "loadsPerDay": 74,
+    "avgRatePerMile": 2.69,
+    "lat": 41.824,
+    "lng": -71.4128,
+    "description": "520 active loads in dataset"
+  },
+  "Tucson, AZ": {
+    "city": "Tucson, AZ",
+    "score": 33.7,
+    "loadsPerDay": 5,
+    "avgRatePerMile": 2.43,
+    "lat": 32.2226,
+    "lng": -110.9747,
+    "description": "Thin truck market — deadhead risk, negotiate rate premium (FAF5.7.1 real data)"
+  },
+  "Washington, DC": {
+    "city": "Washington, DC",
+    "score": 29.5,
+    "loadsPerDay": 5,
+    "avgRatePerMile": 2.42,
+    "lat": 38.9072,
+    "lng": -77.0369,
+    "description": "Thin truck market — deadhead risk, negotiate rate premium (FAF5.7.1 real data)"
+  },
+  "Norfolk, VA": {
+    "city": "Norfolk, VA",
+    "score": 36.4,
+    "loadsPerDay": 6,
+    "avgRatePerMile": 2.45,
+    "lat": 36.8508,
+    "lng": -76.2859,
+    "description": "Thin truck market — deadhead risk, negotiate rate premium (FAF5.7.1 real data)"
+  },
+  "Wichita, KS": {
+    "city": "Wichita, KS",
+    "score": 34.0,
+    "loadsPerDay": 5,
+    "avgRatePerMile": 2.44,
+    "lat": 37.6872,
+    "lng": -97.3301,
+    "description": "Thin truck market — deadhead risk, negotiate rate premium (FAF5.7.1 real data)"
+  },
+  "Savannah, GA": {
+    "city": "Savannah, GA",
+    "score": 37.1,
+    "loadsPerDay": 6,
+    "avgRatePerMile": 2.45,
+    "lat": 32.0809,
+    "lng": -81.0912,
+    "description": "Thin truck market — deadhead risk, negotiate rate premium (FAF5.7.1 real data)"
+  },
+  "San Diego, CA": {
+    "city": "San Diego, CA",
+    "score": 39.3,
+    "loadsPerDay": 8,
+    "avgRatePerMile": 2.46,
+    "lat": 32.7157,
+    "lng": -117.1611,
+    "description": "Thin truck market — deadhead risk, negotiate rate premium (FAF5.7.1 real data)"
+  },
+  "New York, NY": {
+    "city": "New York, NY",
+    "score": 37.3,
+    "loadsPerDay": 6,
+    "avgRatePerMile": 2.45,
+    "lat": 40.7128,
+    "lng": -74.006,
+    "description": "Thin truck market — deadhead risk, negotiate rate premium (FAF5.7.1 real data)"
+  },
+  "Ontario, CA": {
+    "city": "Ontario, CA",
+    "score": 94,
+    "loadsPerDay": 309,
+    "avgRatePerMile": 2.53,
+    "lat": 34.0633,
+    "lng": -117.6509,
+    "description": "2165 active loads in dataset"
+  },
+  "Syracuse, NY": {
+    "city": "Syracuse, NY",
+    "score": 58,
+    "loadsPerDay": 84,
+    "avgRatePerMile": 2.7,
+    "lat": 43.0481,
+    "lng": -76.1474,
+    "description": "589 active loads in dataset"
+  },
+  "Louisville, KY": {
+    "city": "Louisville, KY",
+    "score": 36.9,
+    "loadsPerDay": 6,
+    "avgRatePerMile": 2.45,
+    "lat": 38.2527,
+    "lng": -85.7585,
+    "description": "Thin truck market — deadhead risk, negotiate rate premium (FAF5.7.1 real data)"
+  },
+  "El Paso, TX": {
+    "city": "El Paso, TX",
+    "score": 33.3,
+    "loadsPerDay": 5,
+    "avgRatePerMile": 2.43,
+    "lat": 31.7619,
+    "lng": -106.485,
+    "description": "Thin truck market — deadhead risk, negotiate rate premium (FAF5.7.1 real data)"
+  },
+  "Fargo, ND": {
+    "city": "Fargo, ND",
+    "score": 50,
+    "loadsPerDay": 63,
+    "avgRatePerMile": 2.33,
+    "lat": 46.8772,
+    "lng": -96.7898,
+    "description": "438 active loads in dataset"
+  },
+  "Scranton, PA": {
+    "city": "Scranton, PA",
+    "score": 63,
+    "loadsPerDay": 116,
+    "avgRatePerMile": 2.85,
+    "lat": 41.409,
+    "lng": -75.6624,
+    "description": "810 active loads in dataset"
+  },
+  "Greenville, SC": {
+    "city": "Greenville, SC",
+    "score": 36.6,
+    "loadsPerDay": 6,
+    "avgRatePerMile": 2.45,
+    "lat": 34.8526,
+    "lng": -82.394,
+    "description": "Thin truck market — deadhead risk, negotiate rate premium (FAF5.7.1 real data)"
+  },
+  "Miami, FL": {
+    "city": "Miami, FL",
+    "score": 61.1,
+    "loadsPerDay": 27,
+    "avgRatePerMile": 2.54,
+    "lat": 25.7617,
+    "lng": -80.1918,
+    "description": "Active truck freight market — good reload availability (FAF5.7.1 real data)"
+  },
+  "Bakersfield, CA": {
+    "city": "Bakersfield, CA",
+    "score": 69,
+    "loadsPerDay": 152,
+    "avgRatePerMile": 2.85,
+    "lat": 35.3733,
+    "lng": -119.0187,
+    "description": "1062 active loads in dataset"
+  },
+  "Knoxville, TN": {
+    "city": "Knoxville, TN",
+    "score": 36.9,
+    "loadsPerDay": 6,
+    "avgRatePerMile": 2.45,
+    "lat": 35.9606,
+    "lng": -83.9207,
+    "description": "Thin truck market — deadhead risk, negotiate rate premium (FAF5.7.1 real data)"
+  },
+  "Billings, MT": {
+    "city": "Billings, MT",
+    "score": 48,
+    "loadsPerDay": 51,
+    "avgRatePerMile": 2.31,
+    "lat": 45.7833,
+    "lng": -108.5007,
+    "description": "358 active loads in dataset"
+  },
+  "Edison, NJ": {
+    "city": "Edison, NJ",
+    "score": 69,
+    "loadsPerDay": 148,
+    "avgRatePerMile": 2.79,
+    "lat": 40.5187,
+    "lng": -74.4121,
+    "description": "1037 active loads in dataset"
+  },
+  "Birmingham, AL": {
+    "city": "Birmingham, AL",
+    "score": 38.4,
+    "loadsPerDay": 7,
+    "avgRatePerMile": 2.45,
+    "lat": 33.5186,
+    "lng": -86.8104,
+    "description": "Thin truck market — deadhead risk, negotiate rate premium (FAF5.7.1 real data)"
+  },
+  "Boston, MA": {
+    "city": "Boston, MA",
+    "score": 49.3,
+    "loadsPerDay": 17,
+    "avgRatePerMile": 2.5,
+    "lat": 42.3601,
+    "lng": -71.0589,
+    "description": "Moderate truck market — plan reload in advance (FAF5.7.1 real data)"
+  },
+  "Raleigh, NC": {
+    "city": "Raleigh, NC",
+    "score": 40.4,
+    "loadsPerDay": 9,
+    "avgRatePerMile": 2.46,
+    "lat": 35.7796,
+    "lng": -78.6382,
+    "description": "Moderate truck market — plan reload in advance (FAF5.7.1 real data)"
+  },
+  "Rockford, IL": {
+    "city": "Rockford, IL",
+    "score": 61,
+    "loadsPerDay": 100,
+    "avgRatePerMile": 2.56,
+    "lat": 42.2711,
+    "lng": -89.094,
+    "description": "697 active loads in dataset"
+  },
+  "Fort Lauderdale, FL": {
+    "city": "Fort Lauderdale, FL",
+    "score": 55,
+    "loadsPerDay": 65,
+    "avgRatePerMile": 2.52,
+    "lat": 26.1224,
+    "lng": -80.1373,
+    "description": "457 active loads in dataset"
+  },
+  "Columbus, OH": {
+    "city": "Columbus, OH",
+    "score": 44.9,
+    "loadsPerDay": 13,
+    "avgRatePerMile": 2.48,
+    "lat": 39.9612,
+    "lng": -82.9988,
+    "description": "Moderate truck market — plan reload in advance (FAF5.7.1 real data)"
+  },
+  "Boise, ID": {
+    "city": "Boise, ID",
+    "score": 53,
+    "loadsPerDay": 64,
+    "avgRatePerMile": 2.43,
+    "lat": 43.615,
+    "lng": -116.2023,
+    "description": "451 active loads in dataset"
+  },
+  "Dallas, TX": {
+    "city": "Dallas, TX",
+    "score": 100.0,
+    "loadsPerDay": 62,
+    "avgRatePerMile": 2.7,
+    "lat": 32.7767,
+    "lng": -96.797,
+    "description": "Top-tier truck freight hub — reload fast, rates strong (FAF5.7.1 real data)"
+  },
+  "Greensboro, NC": {
+    "city": "Greensboro, NC",
+    "score": 67,
+    "loadsPerDay": 136,
+    "avgRatePerMile": 2.67,
+    "lat": 36.0726,
+    "lng": -79.792,
+    "description": "955 active loads in dataset"
+  },
+  "Richmond, VA": {
+    "city": "Richmond, VA",
+    "score": 37.5,
+    "loadsPerDay": 7,
+    "avgRatePerMile": 2.45,
+    "lat": 37.5407,
+    "lng": -77.436,
+    "description": "Thin truck market — deadhead risk, negotiate rate premium (FAF5.7.1 real data)"
+  },
+  "San Antonio, TX": {
+    "city": "San Antonio, TX",
+    "score": 63.1,
+    "loadsPerDay": 29,
+    "avgRatePerMile": 2.55,
+    "lat": 29.4241,
+    "lng": -98.4936,
+    "description": "Active truck freight market — good reload availability (FAF5.7.1 real data)"
+  },
+  "Las Vegas, NV": {
+    "city": "Las Vegas, NV",
+    "score": 36.7,
+    "loadsPerDay": 6,
+    "avgRatePerMile": 2.45,
+    "lat": 36.1716,
+    "lng": -115.1391,
+    "description": "Thin truck market — deadhead risk, negotiate rate premium (FAF5.7.1 real data)"
+  },
+  "Milwaukee, WI": {
+    "city": "Milwaukee, WI",
+    "score": 42.1,
+    "loadsPerDay": 11,
+    "avgRatePerMile": 2.47,
+    "lat": 43.0389,
+    "lng": -87.9065,
+    "description": "Moderate truck market — plan reload in advance (FAF5.7.1 real data)"
+  },
+  "Nashville, TN": {
+    "city": "Nashville, TN",
+    "score": 45.5,
+    "loadsPerDay": 14,
+    "avgRatePerMile": 2.48,
+    "lat": 36.1627,
+    "lng": -86.7816,
+    "description": "Moderate truck market — plan reload in advance (FAF5.7.1 real data)"
+  },
+  "Reno, NV": {
+    "city": "Reno, NV",
+    "score": 61,
+    "loadsPerDay": 101,
+    "avgRatePerMile": 2.61,
+    "lat": 39.5296,
+    "lng": -119.8138,
+    "description": "705 active loads in dataset"
+  },
+  "Jacksonville, FL": {
+    "city": "Jacksonville, FL",
+    "score": 39.5,
+    "loadsPerDay": 8,
+    "avgRatePerMile": 2.46,
+    "lat": 30.3322,
+    "lng": -81.6557,
+    "description": "Thin truck market — deadhead risk, negotiate rate premium (FAF5.7.1 real data)"
+  },
+  "Little Rock, AR": {
+    "city": "Little Rock, AR",
+    "score": 63,
+    "loadsPerDay": 121,
+    "avgRatePerMile": 2.46,
+    "lat": 34.7465,
+    "lng": -92.2896,
+    "description": "847 active loads in dataset"
+  },
+  "Indianapolis, IN": {
+    "city": "Indianapolis, IN",
+    "score": 41.3,
+    "loadsPerDay": 10,
+    "avgRatePerMile": 2.47,
+    "lat": 39.7684,
+    "lng": -86.1581,
+    "description": "Moderate truck market — plan reload in advance (FAF5.7.1 real data)"
+  },
+  "Jackson, MS": {
+    "city": "Jackson, MS",
+    "score": 58,
+    "loadsPerDay": 84,
+    "avgRatePerMile": 2.5,
+    "lat": 32.2988,
+    "lng": -90.1848,
+    "description": "590 active loads in dataset"
+  },
+  "Lakeland, FL": {
+    "city": "Lakeland, FL",
+    "score": 59,
+    "loadsPerDay": 87,
+    "avgRatePerMile": 2.52,
+    "lat": 28.0395,
+    "lng": -81.9498,
+    "description": "608 active loads in dataset"
+  },
+  "Laredo, TX": {
+    "city": "Laredo, TX",
+    "score": 35.5,
+    "loadsPerDay": 5,
+    "avgRatePerMile": 2.44,
+    "lat": 27.5306,
+    "lng": -99.4803,
+    "description": "Thin truck market — deadhead risk, negotiate rate premium (FAF5.7.1 real data)"
+  },
+  "Columbia, SC": {
+    "city": "Columbia, SC",
+    "score": 62,
+    "loadsPerDay": 105,
+    "avgRatePerMile": 2.62,
+    "lat": 34.0007,
+    "lng": -81.0348,
+    "description": "735 active loads in dataset"
+  },
+  "Charlotte, NC": {
+    "city": "Charlotte, NC",
+    "score": 37.0,
+    "loadsPerDay": 6,
+    "avgRatePerMile": 2.45,
+    "lat": 35.2271,
+    "lng": -80.8431,
+    "description": "Thin truck market — deadhead risk, negotiate rate premium (FAF5.7.1 real data)"
+  },
+  "Baltimore, MD": {
+    "city": "Baltimore, MD",
+    "score": 39.6,
+    "loadsPerDay": 8,
+    "avgRatePerMile": 2.46,
+    "lat": 39.2904,
+    "lng": -76.6122,
+    "description": "Thin truck market — deadhead risk, negotiate rate premium (FAF5.7.1 real data)"
+  },
+  "Mobile, AL": {
+    "city": "Mobile, AL",
+    "score": 32.9,
+    "loadsPerDay": 5,
+    "avgRatePerMile": 2.43,
+    "lat": 30.6954,
+    "lng": -88.0399,
+    "description": "Thin truck market — deadhead risk, negotiate rate premium (FAF5.7.1 real data)"
+  },
+  "Albany, NY": {
+    "city": "Albany, NY",
+    "score": 59,
+    "loadsPerDay": 86,
+    "avgRatePerMile": 2.8,
+    "lat": 42.6526,
+    "lng": -73.7562,
+    "description": "604 active loads in dataset"
+  },
+  "Kansas City, MO": {
+    "city": "Kansas City, MO",
+    "score": 35.0,
+    "loadsPerDay": 5,
+    "avgRatePerMile": 2.44,
+    "lat": 39.0997,
+    "lng": -94.5786,
+    "description": "Thin truck market — deadhead risk, negotiate rate premium (FAF5.7.1 real data)"
+  },
+  "Portland, ME": {
+    "city": "Portland, ME",
+    "score": 53,
+    "loadsPerDay": 49,
+    "avgRatePerMile": 2.66,
+    "lat": 43.6591,
+    "lng": -70.2568,
+    "description": "343 active loads in dataset"
+  },
+  "Madison, WI": {
+    "city": "Madison, WI",
+    "score": 58,
+    "loadsPerDay": 85,
+    "avgRatePerMile": 2.55,
+    "lat": 43.0731,
+    "lng": -89.4012,
+    "description": "594 active loads in dataset"
+  },
+  "Allentown, PA": {
+    "city": "Allentown, PA",
+    "score": 77,
+    "loadsPerDay": 204,
+    "avgRatePerMile": 2.9,
+    "lat": 40.6084,
+    "lng": -75.4902,
+    "description": "1429 active loads in dataset"
+  },
+  "Phoenix, AZ": {
+    "city": "Phoenix, AZ",
+    "score": 46.9,
+    "loadsPerDay": 15,
+    "avgRatePerMile": 2.49,
+    "lat": 33.4484,
+    "lng": -112.074,
+    "description": "Moderate truck market — plan reload in advance (FAF5.7.1 real data)"
+  },
+  "Cleveland, OH": {
+    "city": "Cleveland, OH",
+    "score": 44.6,
+    "loadsPerDay": 13,
+    "avgRatePerMile": 2.48,
+    "lat": 41.4993,
+    "lng": -81.6944,
+    "description": "Moderate truck market — plan reload in advance (FAF5.7.1 real data)"
+  },
+  "Oakland, CA": {
+    "city": "Oakland, CA",
+    "score": 66,
+    "loadsPerDay": 135,
+    "avgRatePerMile": 2.66,
+    "lat": 37.8044,
+    "lng": -122.2712,
+    "description": "942 active loads in dataset"
+  },
+  "Omaha, NE": {
+    "city": "Omaha, NE",
+    "score": 35.3,
+    "loadsPerDay": 5,
+    "avgRatePerMile": 2.44,
+    "lat": 41.2565,
+    "lng": -95.9345,
+    "description": "Thin truck market — deadhead risk, negotiate rate premium (FAF5.7.1 real data)"
+  },
+  "Fort Wayne, IN": {
+    "city": "Fort Wayne, IN",
+    "score": 37.6,
+    "loadsPerDay": 7,
+    "avgRatePerMile": 2.45,
+    "lat": 41.0793,
+    "lng": -85.1394,
+    "description": "Thin truck market — deadhead risk, negotiate rate premium (FAF5.7.1 real data)"
+  },
+  "Sioux Falls, SD": {
+    "city": "Sioux Falls, SD",
+    "score": 53,
+    "loadsPerDay": 69,
+    "avgRatePerMile": 2.4,
+    "lat": 43.5446,
+    "lng": -96.7311,
+    "description": "480 active loads in dataset"
+  },
+  "Colorado Springs, CO": {
+    "city": "Colorado Springs, CO",
+    "score": 50,
+    "loadsPerDay": 49,
+    "avgRatePerMile": 2.4,
+    "lat": 38.8339,
+    "lng": -104.8214,
+    "description": "340 active loads in dataset"
+  },
+  "Cheyenne, WY": {
+    "city": "Cheyenne, WY",
+    "score": 48,
+    "loadsPerDay": 33,
+    "avgRatePerMile": 2.42,
+    "lat": 41.14,
+    "lng": -104.8202,
+    "description": "229 active loads in dataset"
+  },
+  "Philadelphia, PA": {
+    "city": "Philadelphia, PA",
+    "score": 32.4,
+    "loadsPerDay": 5,
+    "avgRatePerMile": 2.43,
+    "lat": 39.9526,
+    "lng": -75.1652,
+    "description": "Thin truck market — deadhead risk, negotiate rate premium (FAF5.7.1 real data)"
+  },
+  "Albuquerque, NM": {
+    "city": "Albuquerque, NM",
+    "score": 52,
+    "loadsPerDay": 67,
+    "avgRatePerMile": 2.37,
+    "lat": 35.0844,
+    "lng": -106.6504,
+    "description": "469 active loads in dataset"
+  },
+  "Buffalo, NY": {
+    "city": "Buffalo, NY",
+    "score": 36.0,
+    "loadsPerDay": 5,
+    "avgRatePerMile": 2.44,
+    "lat": 42.8864,
+    "lng": -78.8784,
+    "description": "Thin truck market — deadhead risk, negotiate rate premium (FAF5.7.1 real data)"
+  },
+  "Worcester, MA": {
+    "city": "Worcester, MA",
+    "score": 58,
+    "loadsPerDay": 81,
+    "avgRatePerMile": 2.68,
+    "lat": 42.2626,
+    "lng": -71.8023,
+    "description": "570 active loads in dataset"
+  },
+  "Orlando, FL": {
+    "city": "Orlando, FL",
+    "score": 41.2,
+    "loadsPerDay": 10,
+    "avgRatePerMile": 2.46,
+    "lat": 28.5383,
+    "lng": -81.3792,
+    "description": "Moderate truck market — plan reload in advance (FAF5.7.1 real data)"
+  },
+  "Pittsburgh, PA": {
+    "city": "Pittsburgh, PA",
+    "score": 44.3,
+    "loadsPerDay": 13,
+    "avgRatePerMile": 2.48,
+    "lat": 40.4406,
+    "lng": -79.9959,
+    "description": "Moderate truck market — plan reload in advance (FAF5.7.1 real data)"
+  }
+}

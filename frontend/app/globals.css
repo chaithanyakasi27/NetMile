@@ -1,0 +1,135 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root,
+html[data-theme="dark"] {
+  --ink-950: 10 10 11;
+  --ink-900: 17 17 19;
+  --ink-800: 28 28 30;
+  --ink-700: 42 42 45;
+  --ink-600: 58 58 62;
+  --fg: 244 244 245;
+  --amber: #f5b301;
+  --amber-bright: #ffc72c;
+}
+
+html[data-theme="light"] {
+  --ink-950: 250 250 250; /* page background */
+  --ink-900: 255 255 255; /* card background */
+  --ink-800: 244 244 246; /* input background */
+  --ink-700: 224 224 228; /* borders */
+  --ink-600: 200 200 206; /* subtler borders */
+  --fg: 17 17 19;
+}
+
+html, body {
+  background: rgb(var(--ink-950));
+  color: rgb(var(--fg));
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+h1, h2, h3, h4, h5, h6,
+.font-bold, .font-semibold, .font-medium {
+  font-family: "Poppins", system-ui, sans-serif;
+}
+
+/* Text-white utility classes are used throughout as "foreground text" —
+   remap them to the theme foreground color so light mode stays readable
+   without having to touch every component. */
+.text-white { color: rgb(var(--fg) / 1); }
+.text-white\/80 { color: rgb(var(--fg) / 0.8); }
+.text-white\/70 { color: rgb(var(--fg) / 0.7); }
+.text-white\/60 { color: rgb(var(--fg) / 0.6); }
+.text-white\/50 { color: rgb(var(--fg) / 0.5); }
+.text-white\/40 { color: rgb(var(--fg) / 0.4); }
+.text-white\/30 { color: rgb(var(--fg) / 0.3); }
+.text-white\/20 { color: rgb(var(--fg) / 0.2); }
+.bg-ink-950 { background-color: rgb(var(--ink-950)); }
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #3a3a3e transparent;
+}
+
+@layer components {
+  .card {
+    @apply bg-ink-900 border border-ink-700 rounded-2xl;
+  }
+
+  .btn-primary {
+    @apply bg-amber text-ink-950 font-semibold rounded-xl px-5 py-3 hover:bg-amber-bright transition-colors disabled:opacity-40 disabled:cursor-not-allowed;
+  }
+
+  .btn-secondary {
+    @apply bg-ink-800 text-white border border-ink-600 font-medium rounded-xl px-5 py-3 hover:border-amber/60 transition-colors;
+  }
+
+  .input-field {
+    @apply w-full bg-ink-800 border border-ink-600 rounded-xl px-4 py-3 text-white placeholder-ink-600 focus:outline-none focus:border-amber transition-colors;
+  }
+
+  .live-dot {
+    @apply inline-block w-2 h-2 rounded-full bg-amber;
+    box-shadow: 0 0 0 0 rgba(245, 179, 1, 0.7);
+    animation: pulse-live 2s infinite;
+  }
+}
+
+@keyframes pulse-live {
+  0% { box-shadow: 0 0 0 0 rgba(245, 179, 1, 0.6); }
+  70% { box-shadow: 0 0 0 8px rgba(245, 179, 1, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(245, 179, 1, 0); }
+}
+
+/* Theme-aware banners & stat colors — dark mode uses translucent tints
+   on a black page; light mode needs solid, saturated blocks or the
+   same translucent tints wash out to muddy pastel on white. */
+.banner-amber {
+  background: rgba(245, 179, 1, 0.1);
+  border: 1px solid rgba(245, 179, 1, 0.25);
+}
+.banner-amber .banner-title { color: #F5B301; }
+.banner-amber .banner-sub { color: rgb(var(--fg) / 0.5); }
+html[data-theme="light"] .banner-amber {
+  background: #F59E0B;
+  border-color: #92400E;
+}
+html[data-theme="light"] .banner-amber .banner-title { color: #451A03; }
+html[data-theme="light"] .banner-amber .banner-sub { color: #451A03; }
+
+.banner-blue {
+  background: rgba(59, 130, 246, 0.05);
+  border: 1px solid rgba(59, 130, 246, 0.2);
+}
+.banner-blue .banner-title { color: #93c5fd; }
+html[data-theme="light"] .banner-blue {
+  background: #DBEAFE;
+  border-color: #60A5FA;
+}
+html[data-theme="light"] .banner-blue .banner-title { color: #1E3A8A; font-weight: 500; }
+
+.banner-green {
+  background: rgba(16, 185, 129, 0.08);
+  border: 1px solid rgba(16, 185, 129, 0.35);
+}
+.banner-green .banner-title { color: #34d399; }
+.banner-green .banner-sub { color: rgb(var(--fg) / 0.5); }
+html[data-theme="light"] .banner-green {
+  background: #A7F3D0;
+  border-color: #059669;
+}
+html[data-theme="light"] .banner-green .banner-title { color: #064E3B; }
+html[data-theme="light"] .banner-green .banner-sub { color: #065F46; }
+
+.stat-danger { color: #E11D48; }
+.stat-success { color: #10B981; font-weight: 700; }
+.stat-warn { color: #D97706; }
+
+@keyframes toast-in {
+  from { opacity: 0; transform: translateY(-10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.animate-toast-in {
+  animation: toast-in 0.2s ease-out;
+}

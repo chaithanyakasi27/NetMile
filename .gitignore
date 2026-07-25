@@ -1,0 +1,43 @@
+# ── Python (backend) ──────────────────────────────
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+*.egg
+*.egg-info/
+dist/
+build/
+.eggs/
+.tox/
+.venv/
+venv/
+env/
+ENV/
+
+# ── Node / Next.js (frontend) ─────────────────────
+node_modules/
+.next/
+out/
+*.tsbuildinfo
+npm-debug.log*
+
+# ── Environment — NEVER commit secrets ────────────
+.env
+.env.local
+.env.production
+.env*.local
+
+# ── Large data files ───────────────────────────────
+backend/faf5_data/faf5.zip
+backend/faf5_data/extracted/FAF5.7.1_2018-2024.csv
+
+# ── IDE ─────────────────────────────────────────────
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# ── OS ───────────────────────────────────────────────
+.DS_Store
+Thumbs.db
