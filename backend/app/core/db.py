@@ -1,6 +1,7 @@
 # ════════════════════════════════════════════════════════════════
 # MongoDB connection (Motor — async driver for FastAPI)
 # ════════════════════════════════════════════════════════════════
+import certifi
 from motor.motor_asyncio import AsyncIOMotorClient, AsyncIOMotorDatabase
 
 from app.core.config import settings
@@ -17,6 +18,14 @@ async def connect_db() -> AsyncIOMotorDatabase:
     _client = AsyncIOMotorClient(
         settings.mongo_uri,
         serverSelectionTimeoutMS=5000,
+        # Minimal container images (e.g. Railway's Nixpacks build) often
+        # ship without a full system CA bundle, which pymongo's TLS
+        # handshake needs to verify Atlas's certificate — this shows up
+        # as "SSL: TLSV1_ALERT_INTERNAL_ERROR" even with fully correct
+        # credentials and network access. Pointing explicitly at
+        # certifi's bundled CA file sidesteps the container's (possibly
+        # incomplete) system store entirely.
+        tlsCAFile=certifi.where(),
     )
     _db = _client[settings.mongo_db_name]
 
