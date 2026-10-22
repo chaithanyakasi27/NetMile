@@ -1,6 +1,6 @@
 # NetMile
 
-A freight load board and carrier trip-planning platform — live load search,
+A freight load board and carrier trip-planning platform live load search,
 AI-assisted multi-leg trip planning, real routing/weather/fuel-price
 integrations, and per-region cost modeling based on ATRI's Operational Costs
 of Trucking data.
