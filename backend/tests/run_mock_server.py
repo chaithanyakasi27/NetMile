@@ -14,6 +14,7 @@
 import asyncio
 import os
 import sys
+import uuid
 
 os.environ["JWT_ACCESS_SECRET"] = "dev_access_secret_change_me_please_123456789"
 os.environ["JWT_REFRESH_SECRET"] = "dev_refresh_secret_change_me_please_987654321"
@@ -50,17 +51,15 @@ async def _seed_demo_data() -> None:
     await _mock_db.carrier_companies.insert_one(
         {"name": "Midwest Express LLC", "trucks": 12, "onTimePct": 96, "acceptRatePct": 91, "avgRatePerMile": 2.35, "grade": "A+", "tenderAcceptProbability": 94, "safetyScore": 92}
     )
-    await _mock_db.loads.insert_one(
-        {
-            "loadRef": "L-SEED-001", "origin": "Fort Worth, TX", "dest": "Kansas City, MO",
-            "equipment": "Dry Van", "pickupDate": "Jun 22", "miles": 548, "rate": 1675,
-            "weightLbs": 38000, "commodity": "General Freight", "requirements": [],
-            "broker": "NetMile Direct", "status": "open", "source": "vendor_posted",
-            "originLat": 32.75, "originLng": -97.33,  # Fort Worth, TX — matches seeded market above
-            "destLat": 39.1, "destLng": -94.6,  # Kansas City, MO — matches seeded market above
-        }
-    )
-    print("[mock] Seeded demo markets, carrier, and load.")
+    # No seed load here on purpose — a fixed, non-rotating demo load with a
+    # frozen pickup date and no expiry (tick_loads() only cleans up
+    # "simulated"/"dataset"-sourced loads) sits in the board forever with a
+    # score that never ages, and can silently outscore or short-circuit
+    # real trip planning (it did: it hijacked Trip Planner's Dallas -> KC
+    # chaining because it looked like an unbeatable one-hop route straight
+    # to the destination). Real loads come from the dataset/simulator tick
+    # or from actually posting one as a vendor.
+    print("[mock] Seeded demo markets and carrier.")
 
 
 if __name__ == "__main__":
@@ -70,5 +69,13 @@ if __name__ == "__main__":
 
     from app.main import app  # import after monkey-patching db_module
 
-    print("MOCK_SERVER_READY on http://localhost:4000 (in-memory data, no real MongoDB)")
+    # A random ID per process start, surfaced on /health as "bootId" —
+    # in-memory data (and every _id it hands out) doesn't survive a
+    # restart, but restarts print the exact same log lines as a
+    # long-running process, so there's no other way to tell them apart
+    # from the outside.
+    boot_id = str(uuid.uuid4())
+    app.state.boot_id = boot_id
+
+    print(f"MOCK_SERVER_READY on http://localhost:4000 (in-memory data, no real MongoDB) — bootId={boot_id}")
     uvicorn.run(app, host="0.0.0.0", port=4000)

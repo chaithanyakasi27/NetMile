@@ -153,8 +153,11 @@ export const carrierApi = {
   markets: () => request<{ markets: any[] }>("carrier", "/api/carrier/markets"),
   reloadPredictionFor: (destCity: string) =>
     request<any>("carrier", `/api/carrier/reload-prediction?destCity=${encodeURIComponent(destCity)}`),
-  bookLoad: (loadId: string, costs: unknown) =>
-    request("carrier", `/api/carrier/loads/${loadId}/book`, { method: "POST", body: { costs } }),
+  bookLoad: (loadId: string, costs: unknown, dateOverride?: { pickupDate?: string; deliveryDeadline?: string }) =>
+    request("carrier", `/api/carrier/loads/${loadId}/book`, {
+      method: "POST",
+      body: { costs, ...dateOverride },
+    }),
   cancelLoad: (loadId: string) => request("carrier", `/api/carrier/loads/${loadId}/cancel`, { method: "POST" }),
   bookedLoads: () => request<{ loads: any[] }>("carrier", "/api/carrier/loads/booked"),
   loadDetail: (loadId: string) => request<any>("carrier", `/api/carrier/loads/${loadId}`),
@@ -177,6 +180,18 @@ export const aiApi = {
       method: "POST",
       body: { message, origin, equipment },
     }),
+  rateRecommendation: (payload: {
+    origin: string;
+    dest: string;
+    miles: number;
+    equipment: string;
+    weightLbs: number;
+    pickupDate: string;
+  }) =>
+    request<{ recommendation: string; market: any }>("vendor", "/api/ai/rate-recommendation", {
+      method: "POST",
+      body: payload,
+    }),
 };
 
 // ── Live data (fleet + fuel) ────────────────────────────────────────
@@ -193,6 +208,20 @@ export const vendorApi = {
   laneAnalytics: () => request<any>("vendor", "/api/vendor/lane-analytics"),
   spendAnalytics: () => request<any>("vendor", "/api/vendor/spend-analytics"),
   forecast: () => request<any>("vendor", "/api/vendor/forecast"),
+  coverageProbability: (dest: string, equipment: string, rate: number, miles: number) =>
+    request<any>(
+      "vendor",
+      `/api/vendor/coverage-probability?dest=${encodeURIComponent(dest)}&equipment=${encodeURIComponent(
+        equipment
+      )}&rate=${rate}&miles=${miles}`
+    ),
+  loadRequests: () => request<{ requests: any[] }>("vendor", "/api/vendor/loads/requests"),
+  approveRequest: (loadId: string, carrierId: string) =>
+    request("vendor", `/api/vendor/loads/${loadId}/approve/${carrierId}`, { method: "POST" }),
+  rejectRequest: (loadId: string, carrierId: string) =>
+    request("vendor", `/api/vendor/loads/${loadId}/reject/${carrierId}`, { method: "POST" }),
+  inviteCarrier: (carrierId: string) =>
+    request("vendor", `/api/vendor/carriers/${carrierId}/invite`, { method: "POST" }),
 };
 
 export const health = () => request<{ status: string; dataSource?: string }>(null, "/health");

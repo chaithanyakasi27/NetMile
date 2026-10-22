@@ -1,0 +1,77 @@
+flowchart TB
+    subgraph Client["Client — Browser / Mobile"]
+        CarrierUI["Carrier App<br/>Load Board · Trip Planner<br/>AI Advisor · Fuel Prices · My Loads"]
+        VendorUI["Vendor App<br/>(skeleton only — not built out)"]
+    end
+
+    subgraph Frontend["Frontend — Next.js 14 :3000"]
+        Pages["app/carrier/*, app/vendor/*<br/>React pages & layouts"]
+        Components["components/<br/>LoadDetailModal · RouteMap (Leaflet)<br/>TripPanel · CostField · CityCombobox"]
+        LibAPI["lib/api.ts<br/>fetch wrapper, JWT header injection"]
+    end
+
+    subgraph Backend["Backend — FastAPI :4000 (uvicorn --reload)"]
+        Main["app/main.py<br/>router registration, CORS"]
+        AuthR["auth_router.py<br/>JWT access(15m) + refresh(30d)"]
+        CarrierR["carrier_router.py<br/>search · book · trip lifecycle<br/>reload prediction · cost profile"]
+        VendorR["vendor_router.py<br/>(skeleton)"]
+        AIR["ai_router.py<br/>AI Advisor (Bedrock/Anthropic)"]
+        LiveR["live_router.py<br/>fuel price, weather passthrough"]
+        NotifR["notifications_router.py"]
+
+        subgraph Services["app/services/"]
+            FreightMath["freight_math.py<br/>calc_net, cost_per_mile<br/>+ ATRI regional_defaults()"]
+            RoutingSvc["routing_service.py<br/>ORS multi-route fetch + retry"]
+            FuelSvc["fuel_service.py<br/>EIA diesel price"]
+            SimSvc["simulator_service.py<br/>60-day rolling synthetic loads"]
+            RefData["reference_data.py<br/>FAF5 market lookups"]
+            AISvc["ai_service.py"]
+        end
+    end
+
+    subgraph DB["MongoDB Atlas"]
+        LoadsCol[("loads<br/>15,000 seeded +<br/>1,057 rolling 60-day")]
+        MarketsCol[("markets<br/>99 markets, FAF5.7.1 data")]
+        UsersCol[("users<br/>carrierProfile.costProfile<br/>schedule blocks (browser localStorage, NOT here)")]
+        ActivityCol[("activity / notifications")]
+    end
+
+    subgraph External["External Integrations"]
+        ORS["OpenRouteService<br/>real routing, multi-route alternatives<br/>⚠ free tier: 40/min, 2000/day"]
+        EIA["EIA API<br/>live diesel price"]
+        OWM["OpenWeatherMap<br/>destination weather risk"]
+        FMCSA["FMCSA<br/>carrier verification"]
+        FAF5["FAF5.7.1 dataset<br/>static, baked-in, no key needed"]
+    end
+
+    CarrierUI --> Pages
+    VendorUI --> Pages
+    Pages --> Components
+    Components --> LibAPI
+    LibAPI -->|"REST + JWT"| Main
+
+    Main --> AuthR & CarrierR & VendorR & AIR & LiveR & NotifR
+    CarrierR --> FreightMath
+    CarrierR --> RoutingSvc
+    CarrierR --> RefData
+    LiveR --> FuelSvc
+    AIR --> AISvc
+
+    AuthR --> UsersCol
+    CarrierR --> LoadsCol
+    CarrierR --> MarketsCol
+    CarrierR --> UsersCol
+    NotifR --> ActivityCol
+    SimSvc --> LoadsCol
+
+    RoutingSvc -->|"real road routes,<br/>1 retry on failure"| ORS
+    FuelSvc --> EIA
+    LiveR --> OWM
+    AuthR -.->|"carrier verification"| FMCSA
+    RefData --> FAF5
+
+    style Client fill:#1a1a2e,color:#fff
+    style Frontend fill:#16213e,color:#fff
+    style Backend fill:#0f3460,color:#fff
+    style DB fill:#533483,color:#fff
+    style External fill:#222,color:#fff

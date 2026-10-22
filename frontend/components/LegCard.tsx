@@ -64,21 +64,27 @@ export function LegCard({
     <div
       draggable={draggable && !disabled}
       onDragStart={onDragStart}
-      className={`card min-w-[220px] max-w-[240px] overflow-hidden shrink-0 ${disabled ? "opacity-60" : ""}`}
+      className={`min-w-[220px] max-w-[240px] overflow-hidden shrink-0 rounded-xl border ${
+        blockedByRoute
+          ? "bg-red-950/30 border-red-800/50"
+          : "card border-ink-700"
+      }`}
     >
       {label && (
-        <div className={`px-3 py-1.5 text-[11px] font-semibold flex items-center justify-between ${isBest ? "bg-amber text-ink-950" : "bg-ink-800 text-white/70"}`}>
-          <span>
-            {label} {isBest && "· #1 BEST"}
-          </span>
+        <div className={`px-3 py-1.5 text-[11px] font-semibold flex items-center justify-between ${
+          blockedByRoute
+            ? "bg-red-900/40 text-red-300"
+            : isBest
+            ? "bg-amber text-ink-950"
+            : "bg-ink-800 text-white/70"
+        }`}>
+          <span>{label} {isBest && "· #1 BEST"}</span>
           {onRemove && (
-            <button onClick={onRemove} className="hover:opacity-70">
-              ×
-            </button>
+            <button onClick={onRemove} className="hover:opacity-70">×</button>
           )}
         </div>
       )}
-      <div className="p-3">
+      <div className={`p-3 ${blockedByRoute ? "opacity-80" : ""}`}>
         <p className="font-semibold text-sm">
           {load.origin.split(",")[0]} <span className="text-white/40">→</span> {load.dest}
         </p>
@@ -89,7 +95,9 @@ export function LegCard({
 
         {booked && <p className="text-[10px] text-emerald-400 mt-1.5">✓ Booked</p>}
         {!booked && blockedByRoute && (
-          <p className="text-[10px] text-amber mt-1.5">⚠ Conflicts with {blockedByRoute}</p>
+          <div className="flex items-center gap-1 mt-1.5">
+            <span className="bg-red-600 text-white text-[9px] font-bold px-1.5 py-0.5 rounded-md">🚫 CONFLICT</span>
+          </div>
         )}
 
         <div className="text-[10px] text-white/50 mt-2 space-y-0.5">
@@ -103,11 +111,11 @@ export function LegCard({
         </div>
 
         <div className="grid grid-cols-2 gap-1.5 mt-2.5">
-          <div className="bg-ink-800 rounded-lg p-1.5 text-center">
+          <div className={`rounded-lg p-1.5 text-center ${blockedByRoute ? "bg-red-900/30" : "bg-ink-800"}`}>
             <p className="text-[9px] text-white/40 uppercase">Ofr</p>
             <p className="text-xs font-semibold">${load.rate?.toLocaleString()}</p>
           </div>
-          <div className="bg-ink-800 rounded-lg p-1.5 text-center">
+          <div className={`rounded-lg p-1.5 text-center ${blockedByRoute ? "bg-red-900/30" : "bg-ink-800"}`}>
             <p className="text-[9px] text-white/40 uppercase">Mkt</p>
             <p className="text-xs font-semibold text-amber">{marketScore ?? "—"}</p>
           </div>
@@ -122,11 +130,23 @@ export function LegCard({
           <span className="text-emerald-400 font-semibold text-sm">${load.net?.toLocaleString()} net</span>
         </div>
 
+        {blockedByRoute && (
+          <div className="bg-red-900/30 border border-red-700/40 rounded-lg px-2 py-1.5 mt-2 text-[10px] text-red-300">
+            <b>Conflict</b> — committed to {blockedByRoute} on this date.
+          </div>
+        )}
+
         {onViewAndAccept && (
           <button
             onClick={onViewAndAccept}
             disabled={disabled}
-            className="btn-primary w-full mt-2.5 !py-1.5 text-xs disabled:opacity-50 disabled:cursor-not-allowed"
+            className={`w-full mt-2.5 !py-1.5 text-xs rounded-lg font-semibold transition-colors ${
+              booked
+                ? "bg-ink-700 text-white/50 cursor-not-allowed"
+                : blockedByRoute
+                ? "bg-red-900/40 text-red-400/60 border border-red-800/30 cursor-not-allowed"
+                : "btn-primary"
+            }`}
           >
             {booked ? "Booked" : blockedByRoute ? "Unavailable" : "View and accept"}
           </button>

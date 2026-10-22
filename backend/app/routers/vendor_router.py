@@ -13,16 +13,12 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 
 from app.core.db import get_db
 from app.core.deps import CurrentUser, require_role
+from app.core.utils import to_str_id
 from app.models.load import LoadCreateRequest
 from app.services.freight_math import DEFAULT_COSTS, calc_net
 from app.services.routing_service import geocode_city
 
 router = APIRouter(prefix="/api/vendor", tags=["vendor"])
-
-
-def _to_str_id(doc: dict) -> dict:
-    doc = {**doc, "_id": str(doc["_id"])}
-    return doc
 
 
 def _object_id_or_404(id_str: str, what: str) -> ObjectId:
@@ -75,7 +71,7 @@ async def post_load(body: LoadCreateRequest, current_user: CurrentUser = Depends
 
     estimate = calc_net(body.miles, body.rate, 0, DEFAULT_COSTS)
     return {
-        "load": _to_str_id(doc),
+        "load": to_str_id(doc),
         "estimatedCarrierNet": estimate["net"],
         "geocoded": bool(origin_geo and dest_geo),
     }
@@ -85,7 +81,7 @@ async def post_load(body: LoadCreateRequest, current_user: CurrentUser = Depends
 async def my_loads(current_user: CurrentUser = Depends(require_role("vendor", "admin"))):
     db = get_db()
     loads = await db.loads.find({"postedBy": current_user.id}).sort("createdAt", -1).to_list(length=None)
-    return {"count": len(loads), "loads": [_to_str_id(l) for l in loads]}
+    return {"count": len(loads), "loads": [to_str_id(l) for l in loads]}
 
 
 @router.get("/coverage-probability")
@@ -109,12 +105,25 @@ async def coverage_probability(
         else {"score": 40, "loadsPerDay": 60, "avgRatePerMile": 2.10, "description": "Regional market"}
     )
 
+    rate_per_mile = rate / max(miles, 1)
+    rate_vs_market = rate_per_mile / max(market["avgRatePerMile"], 0.01)
+    rate_score = min(100, round(rate_vs_market * 50 + 50)) if market_doc else 70
+
+    dest_score = market["score"]
+
+    total_open = await db.loads.count_documents({"status": "open"})
+    equip_open = await db.loads.count_documents({"status": "open", "equipment": equipment})
+    equip_ratio = equip_open / max(total_open, 1)
+    equip_score = min(100, round(equip_ratio * 200 + 30))
+
+    pop_score = min(100, round(market["loadsPerDay"] / 5)) if market_doc else 65
+
     factors = [
-        {"label": "Rate vs market avg", "score": 90 if rate > 1800 else 70 if rate > 1400 else 45, "detail": f"${rate:g} vs ~$1,650 market avg"},
-        {"label": "Equipment availability", "score": 85 if equipment == "Dry Van" else 78, "detail": f"{equipment} — supply in lane"},
-        {"label": "Destination demand", "score": market["score"], "detail": f"{market['score']}/100 — {market['description']}"},
+        {"label": "Rate vs market avg", "score": rate_score, "detail": f"${rate_per_mile:.2f}/mi vs ${market['avgRatePerMile']:.2f}/mi market avg"},
+        {"label": "Equipment availability", "score": equip_score, "detail": f"{equipment} — {equip_open} open loads in network"},
+        {"label": "Destination demand", "score": dest_score, "detail": f"{market['score']}/100 — {market['description']}"},
         {"label": "Lead time", "score": 78, "detail": "3 days lead time — good visibility"},
-        {"label": "Route popularity", "score": 82 if miles < 600 else 75 if miles < 1200 else 65, "detail": f"{miles:g}mi — {'short haul, high demand' if miles < 600 else 'standard haul'}"},
+        {"label": "Route popularity", "score": pop_score, "detail": f"{market['loadsPerDay']} loads/day through this market"},
     ]
     overall = round(sum(f["score"] for f in factors) / len(factors))
 
@@ -125,7 +134,7 @@ async def coverage_probability(
 async def list_carriers(current_user: CurrentUser = Depends(require_role("vendor", "admin"))):
     db = get_db()
     carriers = await db.carrier_companies.find().sort("tenderAcceptProbability", -1).to_list(length=None)
-    return {"count": len(carriers), "carriers": [_to_str_id(c) for c in carriers]}
+    return {"count": len(carriers), "carriers": [to_str_id(c) for c in carriers]}
 
 
 @router.post("/carriers/{carrier_id}/invite")
@@ -136,7 +145,7 @@ async def invite_carrier(carrier_id: str, current_user: CurrentUser = Depends(re
     if not carrier:
         raise HTTPException(status_code=404, detail="Carrier not found")
     # TODO: integrate real notification (email/SMS) once available.
-    return {"message": f"Invite sent to {carrier['name']}", "carrier": _to_str_id(carrier)}
+    return {"message": f"Invite sent to {carrier['name']}", "carrier": to_str_id(carrier)}
 
 
 @router.post("/tender")
@@ -162,7 +171,7 @@ async def tender_load(body: dict, current_user: CurrentUser = Depends(require_ro
     return {
         "message": f"Tendered to {carrier['name']}",
         "acceptProbability": carrier["tenderAcceptProbability"],
-        "load": _to_str_id(load),
+        "load": to_str_id(load),
     }
 
 
@@ -212,3 +221,73 @@ async def forecast(current_user: CurrentUser = Depends(require_role("vendor", "a
             "direction": "+5.0%", "modelConfidence": 84,
         },
     }
+
+
+@router.get("/loads/requests")
+async def load_requests(current_user: CurrentUser = Depends(require_role("vendor", "admin"))):
+    db = get_db()
+    my_loads = await db.loads.find({"postedBy": current_user.id}).to_list(length=None)
+    load_ids = [str(l["_id"]) for l in my_loads]
+    if not load_ids:
+        return {"count": 0, "requests": []}
+    requests = await db.load_requests.find({"loadId": {"$in": load_ids}}).sort("createdAt", -1).to_list(length=None)
+    return {"count": len(requests), "requests": [to_str_id(r) for r in requests]}
+
+
+@router.post("/loads/{load_id}/approve/{carrier_id}")
+async def approve_request(
+    load_id: str,
+    carrier_id: str,
+    current_user: CurrentUser = Depends(require_role("vendor", "admin")),
+):
+    db = get_db()
+    try:
+        load_oid = ObjectId(load_id)
+    except Exception:
+        raise HTTPException(status_code=404, detail="Load not found")
+
+    load = await db.loads.find_one({"_id": load_oid, "postedBy": current_user.id})
+    if not load:
+        raise HTTPException(status_code=404, detail="Load not found")
+    if load.get("status") != "open":
+        raise HTTPException(status_code=409, detail="Load is no longer available")
+
+    request = await db.load_requests.find_one({"loadId": load_id, "carrierId": carrier_id, "status": "pending"})
+    if not request:
+        raise HTTPException(status_code=404, detail="No pending request from this carrier")
+
+    now = datetime.now(timezone.utc)
+    await db.loads.update_one(
+        {"_id": load_oid},
+        {"$set": {"status": "booked", "bookedBy": carrier_id, "updatedAt": now}},
+    )
+    await db.load_requests.update_many(
+        {"loadId": load_id},
+        {"$set": {"status": "rejected", "updatedAt": now}},
+    )
+    await db.load_requests.update_one(
+        {"_id": request["_id"]},
+        {"$set": {"status": "approved", "updatedAt": now}},
+    )
+
+    return {"message": "Request approved, load booked"}
+
+
+@router.post("/loads/{load_id}/reject/{carrier_id}")
+async def reject_request(
+    load_id: str,
+    carrier_id: str,
+    current_user: CurrentUser = Depends(require_role("vendor", "admin")),
+):
+    db = get_db()
+    request = await db.load_requests.find_one({"loadId": load_id, "carrierId": carrier_id, "status": "pending"})
+    if not request:
+        raise HTTPException(status_code=404, detail="No pending request from this carrier")
+
+    now = datetime.now(timezone.utc)
+    await db.load_requests.update_one(
+        {"_id": request["_id"]},
+        {"$set": {"status": "rejected", "updatedAt": now}},
+    )
+
+    return {"message": "Request rejected"}

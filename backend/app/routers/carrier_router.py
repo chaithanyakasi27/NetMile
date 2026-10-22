@@ -3,7 +3,7 @@
 # prediction. Mirrors the frontend's Carrier role tabs.
 # ════════════════════════════════════════════════════════════════
 import json
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 
 from bson import ObjectId
 from fastapi import APIRouter, Depends, HTTPException, Query
@@ -217,6 +217,54 @@ def _build_cost_breakdown(load: dict, costs: dict, miles_override: float | None 
     }
 
 
+def _parse_display_date(s: str | None) -> date | None:
+    """'Jul 25' -> date(this_year, 7, 25). Loads carry no year in their
+    display date, so — same assumption the frontend's conflict UI already
+    makes — we anchor to the current year. Returns None for anything that
+    doesn't parse, so callers can fail open rather than block a booking
+    over a formatting quirk in the data."""
+    if not s:
+        return None
+    try:
+        return datetime.strptime(f"{s} {datetime.now(timezone.utc).year}", "%b %d %Y").date()
+    except ValueError:
+        return None
+
+
+def _load_date_range(load: dict) -> tuple[date, date] | None:
+    start = _parse_display_date(load.get("pickupDate"))
+    if not start:
+        return None
+    end = _parse_display_date(load.get("deliveryDeadline")) or start
+    return (start, end) if start <= end else (end, start)
+
+
+async def _find_booking_conflict(db, carrier_id: str, candidate: dict) -> dict | None:
+    """Real server-side enforcement — this is the actual rule, not just a
+    UI hint. The Load Board's conflict badge is a convenience; without a
+    check here, any booking path (a fresh search, the detail popup, Trip
+    Planner) that doesn't happen to render that badge could silently
+    double-book a carrier into overlapping trips. Returns the first
+    conflicting active booking found, or None."""
+    candidate_range = _load_date_range(candidate)
+    if not candidate_range:
+        return None
+    cand_start, cand_end = candidate_range
+
+    active = await db.loads.find(
+        {"bookedBy": carrier_id, "status": {"$nin": ["open", "delivered"]}}
+    ).to_list(length=None)
+
+    for existing in active:
+        existing_range = _load_date_range(existing)
+        if not existing_range:
+            continue
+        ex_start, ex_end = existing_range
+        if cand_start <= ex_end and ex_start <= cand_end:
+            return existing
+    return None
+
+
 @router.post("/loads/{load_id}/book")
 async def book_load(
     load_id: str,
@@ -229,6 +277,11 @@ async def book_load(
     carriers tap "Accept Load" on the same load at the same time, only
     the first request's update actually matches a document — the
     second gets a clean 409 instead of silently double-booking it.
+
+    Also rejects the booking outright if its date range overlaps any of
+    the carrier's other active (non-delivered) bookings — enforced here,
+    server-side, so it can't be bypassed by any UI path that doesn't
+    happen to show the conflict warning first.
     """
     db = get_db()
     try:
@@ -239,6 +292,33 @@ async def book_load(
     load_before = await db.loads.find_one({"_id": oid})
     if not load_before:
         raise HTTPException(status_code=404, detail="Load not found")
+
+    # Trip Planner sends the chain-computed pickup/delivery for this leg
+    # (drift from earlier legs pushing the truck later) instead of the
+    # load's original board-listing date — without this, a booking made
+    # from a multi-leg plan would silently keep the stale board date,
+    # and "My Loads" / conflict detection would both be checking the
+    # wrong day. Board-only bookings (Load Board, no chain) omit these
+    # and keep the load's own date, unchanged.
+    date_override = {}
+    if isinstance(body, dict):
+        if body.get("pickupDate"):
+            date_override["pickupDate"] = body["pickupDate"]
+        if body.get("deliveryDeadline"):
+            date_override["deliveryDeadline"] = body["deliveryDeadline"]
+
+    conflict_candidate = {**load_before, **date_override}
+    conflict = await _find_booking_conflict(db, current_user.id, conflict_candidate)
+    if conflict:
+        raise HTTPException(
+            status_code=409,
+            detail=(
+                f"You're already committed to {conflict.get('origin')} → {conflict.get('dest')} "
+                f"({conflict.get('pickupDate')}"
+                f"{' – ' + conflict['deliveryDeadline'] if conflict.get('deliveryDeadline') else ''})"
+                " — accept or complete that trip first."
+            ),
+        )
 
     costs = (body or {}).get("costs") or regional_defaults(load_before.get("origin"))
     costs = apply_live_fuel(costs, await _live_fuel_price(db))
@@ -251,6 +331,7 @@ async def book_load(
                 "status": "booked",
                 "bookedBy": current_user.id,
                 "updatedAt": now,
+                **date_override,
             }
         },
         return_document=True,

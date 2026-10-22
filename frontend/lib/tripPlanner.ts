@@ -74,9 +74,9 @@ function loadDestCoords(load: any, coordMap: CityCoordMap): [number, number] | n
   return resolveCityCoords(load.dest, coordMap);
 }
 
-/** Is this destination one of the 99 known markets? Same exact/loose
- * match rules as resolveCityCoords, so "known" here means "search from
- * here is likely to actually return loads." */
+/** Is this destination one of the known markets? Same exact/loose match
+ * rules as resolveCityCoords, so "known" here means "search from here is
+ * likely to actually return loads." */
 function isKnownMarket(cityName: string, coordMap: CityCoordMap): boolean {
   if (!cityName) return false;
   if (coordMap[cityName]) return true;
@@ -104,11 +104,13 @@ export async function planTrip({
   destination,
   equipment,
   tripType,
+  startDate,
 }: {
   origin: string;
   destination: string;
   equipment: string;
   tripType: "One-way" | "Round trip" | "Any";
+  startDate?: string; // ISO date string e.g. "2026-07-27" — defaults to today
 }): Promise<{ legs: TripLeg[]; reachedDestination: boolean; note: string | null }> {
   const coordMap = await loadCoordMap();
   const targetCoords = resolveCityCoords(destination, coordMap);
@@ -127,7 +129,8 @@ export async function planTrip({
   let currentCity = origin;
   let currentCoords = homeCoords;
   let priorCity: string | null = null;
-  let cursor = new Date();
+  // Start from the user's requested date if provided, otherwise today.
+  let cursor = startDate ? new Date(startDate + "T00:00:00") : new Date();
   let headingHome = false;
   let reachedDestination = false;
   let ranOutOfLoads = false;
@@ -169,20 +172,26 @@ export async function planTrip({
       const movingForward = withProgress.filter((x) => x.progressMiles > 0);
       const eligible = movingForward.length ? movingForward : withProgress;
 
-      // Prefer stops that are one of the 99 known markets — landing in
-      // an unlisted small town (like Springdale, AR) risks a dead end
-      // next hop since search there may return nothing. Only fall back
-      // to non-market destinations if no market-city option exists.
-      const inKnownMarket = eligible.filter((x) => isKnownMarket(x.l.dest, coordMap));
-      const scoringPool = inKnownMarket.length ? inKnownMarket : eligible;
+      // Known-market destinations (one of the 99 FAF5 hubs) are only a
+      // soft preference, not a requirement — a real, geocoded load to an
+      // unlisted city (e.g. a vendor-posted load to Oklahoma City) is
+      // still a completely valid leg and must stay eligible. Hard-
+      // excluding non-hub destinations here used to silently drop every
+      // vendor-posted load to a non-hub city from consideration, no
+      // matter how well it scored. Known-market status is folded into
+      // the score below as a small bonus instead, on par with the same
+      // 0.15 npm tie tolerance used for the progress tiebreak — it can
+      // only tip genuinely close calls, never override a real npm edge.
+      const scoringPool = eligible;
+      const KNOWN_MARKET_BONUS = 0.15;
 
       // Among directionally-sound candidates, rank by net-per-mile
       // (not raw dollar net) so a long, barely-profitable haul doesn't
       // beat a short, genuinely efficient one just because its total
       // dollar figure is bigger — then use progress as the tiebreaker.
       scoringPool.sort((a, b) => {
-        const npmA = (a.l.net ?? 0) / Math.max(1, a.l.miles ?? 1);
-        const npmB = (b.l.net ?? 0) / Math.max(1, b.l.miles ?? 1);
+        const npmA = (a.l.net ?? 0) / Math.max(1, a.l.miles ?? 1) + (isKnownMarket(a.l.dest, coordMap) ? KNOWN_MARKET_BONUS : 0);
+        const npmB = (b.l.net ?? 0) / Math.max(1, b.l.miles ?? 1) + (isKnownMarket(b.l.dest, coordMap) ? KNOWN_MARKET_BONUS : 0);
         if (Math.abs(npmB - npmA) > 0.15) return npmB - npmA;
         return b.progressMiles - a.progressMiles;
       });

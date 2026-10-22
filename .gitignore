@@ -41,3 +41,14 @@ backend/faf5_data/extracted/FAF5.7.1_2018-2024.csv
 # ── OS ───────────────────────────────────────────────
 .DS_Store
 Thumbs.db
+
+.env
+.env.local
+**/.env
+**/.env.local
+node_modules/
+.next/
+venv/
+__pycache__/
+*.log
+backend/frontend/

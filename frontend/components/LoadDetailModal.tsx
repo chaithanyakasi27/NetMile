@@ -2,8 +2,13 @@
 import { useEffect, useState } from "react";
 import { carrierApi, ApiError } from "@/lib/api";
 import { RouteMap, ROUTE_COLORS } from "@/components/RouteMap";
-import { addBlockedRange } from "@/lib/availability";
 import { useToast } from "@/components/ToastProvider";
+
+// Matches the "MMM d" display-date format findBookingConflict's day-level
+// parsing expects (same format as load.pickupDate / trip-planner's own helper).
+function toDisplayDate(d: Date): string {
+  return d.toLocaleDateString(undefined, { month: "short", day: "numeric" });
+}
 
 function estimateTripTimeline(pickupDate: string, driveHours: number) {
   const year = new Date().getFullYear();
@@ -28,14 +33,23 @@ export function LoadDetailModal({
   loadId,
   origin,
   dest,
+  costs,
+  chainTiming,
   onClose,
   onAccepted,
 }: {
   loadId: string;
   origin: string;
   dest: string;
+  costs?: unknown;
+  // Trip Planner's chain-computed schedule for this leg — when present,
+  // this is the real pickup/delivery (drift from earlier legs pushing
+  // the truck later), not the load's original board-listing date. Must
+  // be sent at booking time so "My Loads" and conflict detection reflect
+  // the actual chain, not the stale board date.
+  chainTiming?: { pickup: Date; delivery: Date };
   onClose: () => void;
-  onAccepted: () => void;
+  onAccepted: (load?: any) => void;
 }) {
   const toast = useToast();
   const [detail, setDetail] = useState<any>(null);
@@ -64,7 +78,13 @@ export function LoadDetailModal({
     setAccepting(true);
     setError(null);
     try {
-      await carrierApi.bookLoad(loadId, {});
+      const dateOverride = chainTiming
+        ? {
+            pickupDate: toDisplayDate(chainTiming.pickup),
+            deliveryDeadline: toDisplayDate(chainTiming.delivery),
+          }
+        : undefined;
+      await carrierApi.bookLoad(loadId, costs ?? {}, dateOverride);
       setAccepted(true);
       toast("Load booked successfully. You can view it under 'My Loads'.");
     } catch (err) {
@@ -74,16 +94,8 @@ export function LoadDetailModal({
     }
   }
 
-  function finishWithBlock(shouldBlock: boolean) {
-    if (shouldBlock && load && timeline) {
-      addBlockedRange({
-        start: timeline.pickupISO,
-        end: timeline.freeISO,
-        loadRef: load.loadRef,
-        route: `${origin} → ${dest}`,
-      });
-    }
-    onAccepted();
+  function finish() {
+    onAccepted(load);
   }
 
   const load = detail?.load;
@@ -144,36 +156,9 @@ export function LoadDetailModal({
               </div>
             )}
 
-            <div>
-              <p className="font-medium text-sm mb-2">Block your schedule?</p>
-              <div className="space-y-2">
-                <button
-                  onClick={() => finishWithBlock(true)}
-                  className="banner-green w-full text-left rounded-xl p-3.5 transition-colors"
-                >
-                  <div className="flex items-center justify-between">
-                    <span className="banner-title font-medium text-sm">✓ Auto-block these dates</span>
-                    <span className="text-[10px] font-medium bg-emerald-500/20 banner-title px-2 py-0.5 rounded">
-                      Recommended
-                    </span>
-                  </div>
-                  <p className="banner-sub text-xs mt-1.5">
-                    Block {timeline?.pickup.split(" ").slice(0, 2).join(" ")} → {timeline?.free.split(" ").slice(0, 2).join(" ")}.
-                    Conflicting loads will show a disabled Accept button and the AI will suggest alternatives automatically.
-                  </p>
-                </button>
-                <button
-                  onClick={() => finishWithBlock(false)}
-                  className="w-full text-left rounded-xl border border-ink-700 p-3.5 hover:border-ink-600 transition-colors"
-                >
-                  <span className="text-white font-medium text-sm">📋 I'll manage my availability manually</span>
-                  <p className="text-xs text-white/50 mt-1.5">
-                    Accept this load without blocking dates. You'll still see all loads in search results and manage
-                    conflicts yourself.
-                  </p>
-                </button>
-              </div>
-            </div>
+            <button onClick={finish} className="btn-primary w-full">
+              Done
+            </button>
           </div>
         ) : (
           <>

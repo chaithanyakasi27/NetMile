@@ -1,15 +1,6 @@
 export type Costs = { fuel: number; driverPay: number; insurance: number; maintenance: number; tolls: number };
 export const DEFAULT_COSTS: Costs = { fuel: 0.6, driverPay: 0.45, insurance: 0.08, maintenance: 0.15, tolls: 0.05 };
 
-// Regional non-fuel cost adjustments, informed by ATRI's Analysis of the
-// Operational Costs of Trucking (national avg non-fuel: $1.854/mi,
-// Northeast highest at $2.461/mi total, "South Central" cheapest at
-// $2.107/mi total, West lowest driver wages at $0.690/mi). Fields with a
-// directly reported ATRI figure are set to that number; fields ATRI didn't
-// break out by region are left at the flat national default rather than
-// guessed at. Mirrors app/services/freight_math.py on the backend.
-// Single source of truth — Load Board and Trip Planner both import this,
-// so the two never drift apart.
 const REGIONAL_COST_OVERRIDES: Record<string, Partial<Costs>> = {
   Northeast: { driverPay: 0.846, insurance: 0.127, fuel: 0.505, tolls: 0.072 },
   Midwest: { driverPay: 0.771, insurance: 0.093, fuel: 0.473 },

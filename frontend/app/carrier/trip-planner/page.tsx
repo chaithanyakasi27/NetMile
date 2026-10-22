@@ -1,12 +1,12 @@
 "use client";
-import { useState } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { CarrierShell } from "@/components/CarrierShell";
 import { CityCombobox } from "@/components/CityCombobox";
 import { LegCard } from "@/components/LegCard";
 import { LoadDetailModal } from "@/components/LoadDetailModal";
 import { carrierApi, ApiError } from "@/lib/api";
 import { planTrip, tripTotals, calcLoadTiming, type TripLeg } from "@/lib/tripPlanner";
-import { getBlockedRanges, isDateBlocked } from "@/lib/availability";
+import { findBookingConflict, type BookedLoad } from "@/lib/availability";
 import { regionalDefaults } from "@/lib/regionalCosts";
 
 const EQUIPMENT_OPTIONS = ["Any", "Dry Van", "Reefer", "Flatbed", "Step Deck"];
@@ -25,11 +25,33 @@ export default function TripPlannerPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [detailLoad, setDetailLoad] = useState<any>(null);
+  const [detailChainTiming, setDetailChainTiming] = useState<{ pickup: Date; delivery: Date } | null>(null);
 
   const [availableLoads, setAvailableLoads] = useState<any[]>([]);
   const [draggedLoad, setDraggedLoad] = useState<any>(null);
   const [acceptedLoadIds, setAcceptedLoadIds] = useState<Set<string>>(new Set());
-  const [blockedRanges, setBlockedRanges] = useState(getBlockedRanges());
+  const [activeBookings, setActiveBookings] = useState<BookedLoad[]>([]);
+
+  // bookedLoads() is the single source of truth for active bookings — no
+  // localStorage involved.
+  const refreshActiveBookings = useCallback(async () => {
+    try {
+      const { loads: booked } = await carrierApi.bookedLoads();
+      setActiveBookings(booked);
+    } catch {
+      setActiveBookings([]);
+    }
+  }, []);
+
+  useEffect(() => {
+    refreshActiveBookings();
+  }, [refreshActiveBookings]);
+
+  // Matches the "MMM d" display-date format that findBookingConflict's
+  // day-level parsing expects (same format as load.pickupDate).
+  function toDisplayDate(d: Date): string {
+    return d.toLocaleDateString(undefined, { month: "short", day: "numeric" });
+  }
 
   function withinDateRange(pickupDate: string): boolean {
     if (!startDate && !returnDate) return true;
@@ -56,6 +78,7 @@ export default function TripPlannerPage() {
         destination,
         equipment,
         tripType: tripType === "Any" ? "One-way" : tripType,
+        startDate: startDate || undefined,
       });
       setLegs(result.legs);
       setNote(result.note);
@@ -189,7 +212,14 @@ export default function TripPlannerPage() {
             onDrop={() => draggedLoad && addLeg(draggedLoad)}
           >
             {legs.map((leg, i) => {
-              const blockedBy = isDateBlocked(leg.load.pickupDate, blockedRanges);
+              // Use the leg's actual chained schedule (leg.timing), not the
+              // load's stale board-listing pickupDate/deliveryDeadline —
+              // those drift once earlier legs push the real pickup later.
+              const blockedBy = findBookingConflict(
+                toDisplayDate(leg.timing.pickup),
+                toDisplayDate(leg.timing.delivery),
+                activeBookings
+              );
               return (
                 <LegCard
                   key={leg.load._id + i}
@@ -200,7 +230,10 @@ export default function TripPlannerPage() {
                   blockedByRoute={blockedBy?.route}
                   hosTiming={leg.timing ? { ...leg.timing, hos: leg.hos } : undefined}
                   onRemove={() => removeLeg(i)}
-                  onViewAndAccept={() => setDetailLoad(leg.load)}
+                  onViewAndAccept={() => {
+                    setDetailLoad(leg.load);
+                    setDetailChainTiming(leg.timing);
+                  }}
                 />
               );
             })}
@@ -222,7 +255,7 @@ export default function TripPlannerPage() {
           </p>
           <div className="flex gap-3 overflow-x-auto pb-2">
             {availableLoads.map((l) => {
-              const blockedBy = isDateBlocked(l.pickupDate, blockedRanges);
+              const blockedBy = findBookingConflict(l.pickupDate, l.deliveryDeadline, activeBookings);
               return (
                 <LegCard
                   key={l._id}
@@ -231,7 +264,10 @@ export default function TripPlannerPage() {
                   booked={acceptedLoadIds.has(l._id)}
                   blockedByRoute={blockedBy?.route}
                   onDragStart={() => setDraggedLoad(l)}
-                  onViewAndAccept={() => setDetailLoad(l)}
+                  onViewAndAccept={() => {
+                    setDetailLoad(l);
+                    setDetailChainTiming(null);
+                  }}
                 />
               );
             })}
@@ -245,11 +281,16 @@ export default function TripPlannerPage() {
           loadId={detailLoad._id}
           origin={detailLoad.origin}
           dest={detailLoad.dest}
-          onClose={() => setDetailLoad(null)}
+          chainTiming={detailChainTiming ?? undefined}
+          onClose={() => {
+            setDetailLoad(null);
+            setDetailChainTiming(null);
+          }}
           onAccepted={() => {
             setAcceptedLoadIds((prev) => new Set(prev).add(detailLoad._id));
-            setBlockedRanges(getBlockedRanges());
+            refreshActiveBookings();
             setDetailLoad(null);
+            setDetailChainTiming(null);
           }}
         />
       )}

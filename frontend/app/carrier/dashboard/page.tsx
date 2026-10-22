@@ -6,7 +6,7 @@ import { LoadCard } from "@/components/LoadCard";
 import { LoadDetailModal } from "@/components/LoadDetailModal";
 import { carrierApi, ApiError } from "@/lib/api";
 import { useLiveFeed } from "@/lib/useLiveFeed";
-import { getBlockedRanges, isDateBlocked, removeBlockedRange, type BlockedRange } from "@/lib/availability";
+import { findBookingConflict, type BookedLoad } from "@/lib/availability";
 import { useToast } from "@/components/ToastProvider";
 import { Costs, DEFAULT_COSTS, regionalDefaults } from "@/lib/regionalCosts";
 
@@ -21,6 +21,7 @@ type Load = {
   dest: string;
   equipment: string;
   pickupDate: string;
+  deliveryDeadline?: string;
   miles: number;
   rate: number;
   net?: number;
@@ -54,17 +55,26 @@ export default function CarrierDashboard() {
   const [autoRefresh, setAutoRefresh] = useState(true);
   const [selectedLoadId, setSelectedLoadId] = useState<string | null>(null);
   const [detailLoad, setDetailLoad] = useState<Load | null>(null);
-  const [blockedRanges, setBlockedRanges] = useState<BlockedRange[]>([]);
+  const [activeBookings, setActiveBookings] = useState<BookedLoad[]>([]);
   const [showManage, setShowManage] = useState(false);
   const searchedOnce = useRef(false);
 
   useEffect(() => {
-    setBlockedRanges(getBlockedRanges());
+    refreshActiveBookings();
   }, []);
 
-  function refreshBlockedRanges() {
-    setBlockedRanges(getBlockedRanges());
-  }
+  // bookedLoads() is the single source of truth for active bookings — no
+  // localStorage cache to merge in. Every refresh replaces state with
+  // whatever the API currently reports.
+  const refreshActiveBookings = useCallback(async () => {
+    try {
+      const { loads: booked } = await carrierApi.bookedLoads();
+      setActiveBookings(booked);
+    } catch {
+      // API unreachable — leave existing state as-is rather than
+      // wiping out known conflicts.
+    }
+  }, []);
 
   const costPerMile = useMemo(
     () => Object.values(costs).reduce((sum, v) => sum + (Number(v) || 0), 0),
@@ -82,13 +92,17 @@ export default function CarrierDashboard() {
         if (!silently) {
           toast(`Found ${data.loads?.length ?? 0} loads from ${origin}${destination ? ` to ${destination}` : ""}.`);
         }
+        // Refresh active bookings every time loads update so conflict badges
+        // are always in sync — covers page load, manual search, and the
+        // auto-refresh live tick.
+        refreshActiveBookings();
       } catch (err) {
         setError(err instanceof ApiError ? err.message : "Couldn't load the board.");
       } finally {
         setLoading(false);
       }
     },
-    [origin, equipment, costs, showCount]
+    [origin, equipment, costs, showCount, refreshActiveBookings]
   );
 
   useEffect(() => {
@@ -132,9 +146,9 @@ export default function CarrierDashboard() {
     () =>
       filteredLoads.map((l) => ({
         load: l,
-        blockedBy: isDateBlocked(l.pickupDate, blockedRanges),
+        blockedBy: findBookingConflict(l.pickupDate, l.deliveryDeadline, activeBookings),
       })),
-    [filteredLoads, blockedRanges]
+    [filteredLoads, activeBookings]
   );
   const blockedLoadCount = loadsWithBlockInfo.filter((x) => x.blockedBy).length;
   // Same single best non-conflicting load is suggested on every blocked
@@ -148,7 +162,18 @@ export default function CarrierDashboard() {
   async function book(loadId: string) {
     try {
       await carrierApi.bookLoad(loadId, costs);
+      const bookedLoad = loads.find((l) => l._id === loadId);
       setLoads((prev) => prev.filter((l) => l._id !== loadId));
+      // Append the newly booked load to active bookings immediately so
+      // remaining load cards update their conflict badges right away,
+      // without waiting for a full API round-trip.
+      if (bookedLoad) {
+        setActiveBookings((prev) => [
+          ...prev.filter((b) => b.loadRef !== bookedLoad.loadRef),
+          { ...(bookedLoad as any), status: "booked" },
+        ]);
+      }
+      refreshActiveBookings();
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Couldn't book that load.");
     }
@@ -186,16 +211,14 @@ export default function CarrierDashboard() {
         </label>
       </div>
 
-      {blockedRanges.length > 0 && (
+      {activeBookings.length > 0 && (
         <div className="banner-amber rounded-xl px-4 py-2.5 mb-4 flex items-center justify-between flex-wrap gap-2 text-sm">
           <span className="flex items-center gap-2">
             <span className="live-dot" />
             <b className="banner-title">
-              {blockedRanges.length} schedule block{blockedRanges.length > 1 ? "s" : ""}
+              {activeBookings.length} active booking{activeBookings.length > 1 ? "s" : ""}
             </b>
-            <span className="banner-sub">
-              · {blockedLoadCount} loads unavailable · Free {blockedRanges[0].end}
-            </span>
+            <span className="banner-sub">· {blockedLoadCount} loads unavailable</span>
           </span>
           <button onClick={() => setShowManage(true)} className="banner-title hover:underline font-medium">
             Manage →
@@ -291,10 +314,11 @@ export default function CarrierDashboard() {
         {filteredLoads.length === 0 && !loading && (
           <p className="text-white/40 text-sm py-12 text-center">No loads match your filters yet.</p>
         )}
-        {loadsWithBlockInfo.map(({ load: l, blockedBy }) => (
+        {loadsWithBlockInfo.map(({ load: l, blockedBy }, idx) => (
           <LoadCard
             key={l._id}
             load={l}
+            rank={idx + 1}
             selected={selectedLoadId === l._id}
             blockedByRoute={blockedBy?.route}
             blockedUntil={blockedBy?.end}
@@ -327,12 +351,19 @@ export default function CarrierDashboard() {
           loadId={detailLoad._id}
           origin={detailLoad.origin}
           dest={detailLoad.dest}
+          costs={costs}
           onClose={() => setDetailLoad(null)}
-          onAccepted={() => {
+          onAccepted={(acceptedLoad?: any) => {
             setLoads((prev) => prev.filter((l) => l._id !== detailLoad._id));
             setDetailLoad(null);
             setSelectedLoadId(null);
-            refreshBlockedRanges();
+            if (acceptedLoad) {
+              setActiveBookings((prev) => [
+                ...prev.filter((b) => b.loadRef !== acceptedLoad.loadRef),
+                { ...acceptedLoad, status: "booked" },
+              ]);
+            }
+            refreshActiveBookings();
           }}
         />
       )}
@@ -347,29 +378,36 @@ export default function CarrierDashboard() {
             className="bg-ink-900 border border-ink-700 rounded-2xl w-full max-w-md max-h-[80vh] overflow-y-auto"
           >
             <div className="flex items-center justify-between px-5 py-4 border-b border-ink-700">
-              <h2 className="font-semibold font-heading">Schedule blocks</h2>
+              <h2 className="font-semibold font-heading">Active bookings</h2>
               <button onClick={() => setShowManage(false)} className="text-white/50 hover:text-white text-xl leading-none">
                 ×
               </button>
             </div>
             <div className="p-5 space-y-3">
-              {blockedRanges.length === 0 && <p className="text-white/40 text-sm">No blocked dates.</p>}
-              {blockedRanges.map((r) => (
-                <div key={r.loadRef} className="card p-3 flex items-center justify-between gap-3">
+              {activeBookings.length === 0 && <p className="text-white/40 text-sm">No active bookings.</p>}
+              {activeBookings.map((b) => (
+                <div key={b.loadRef} className="card p-3 flex items-center justify-between gap-3">
                   <div>
-                    <p className="text-sm font-medium">{r.route}</p>
+                    <p className="text-sm font-medium">
+                      {b.origin} → {b.dest}
+                    </p>
                     <p className="text-xs text-white/50 mt-0.5">
-                      {r.start} → {r.end} · {r.loadRef}
+                      {b.pickupDate} → {b.deliveryDeadline || b.pickupDate} · {b.loadRef}
                     </p>
                   </div>
                   <button
-                    onClick={() => {
-                      removeBlockedRange(r.loadRef);
-                      refreshBlockedRanges();
+                    onClick={async () => {
+                      if (!b._id) return;
+                      try {
+                        await carrierApi.cancelLoad(b._id);
+                        refreshActiveBookings();
+                      } catch (err) {
+                        setError(err instanceof ApiError ? err.message : "Couldn't cancel that booking.");
+                      }
                     }}
                     className="btn-secondary text-xs px-3 py-1.5"
                   >
-                    Unblock
+                    Cancel booking
                   </button>
                 </div>
               ))}

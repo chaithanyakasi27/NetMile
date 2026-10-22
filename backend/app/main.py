@@ -5,7 +5,7 @@
 from contextlib import asynccontextmanager
 from datetime import datetime, timezone
 
-from fastapi import FastAPI, WebSocket, WebSocketDisconnect
+from fastapi import FastAPI, Request, WebSocket, WebSocketDisconnect
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
@@ -62,7 +62,7 @@ async def validation_exception_handler(request, exc: RequestValidationError):
 
 
 @app.get("/health")
-async def health():
+async def health(request: Request):
     from app.services.market_data_provider import get_active_live_provider
 
     provider = get_active_live_provider()
@@ -73,6 +73,7 @@ async def health():
         "aiMode": settings.ai_mode,
         "dataSource": data_source,
         "time": datetime.now(timezone.utc).isoformat(),
+        "bootId": getattr(request.app.state, "boot_id", None),
     }
 
 

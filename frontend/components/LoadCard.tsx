@@ -20,7 +20,7 @@ type Load = {
   broker: string;
 };
 
-const AVG_MPH = 50; // used only to estimate drive time / delivery, no live ETA data yet
+const AVG_MPH = 50;
 
 function estimateTiming(pickupDate: string, miles: number) {
   const driveHours = miles / AVG_MPH;
@@ -42,6 +42,7 @@ type Suggestion = {
 
 export function LoadCard({
   load,
+  rank,
   selected,
   blockedByRoute,
   blockedUntil,
@@ -50,6 +51,7 @@ export function LoadCard({
   onViewAndAccept,
 }: {
   load: Load;
+  rank?: number;
   selected: boolean;
   blockedByRoute?: string;
   blockedUntil?: string;
@@ -59,10 +61,11 @@ export function LoadCard({
 }) {
   const l = load;
   const costs = (l.loadedCost || 0) + (l.deadheadCost || 0);
+  const net = l.net ?? (l.rate - costs);
   const marginPct = l.marginPct ?? (l.rate ? Math.round(((l.rate - costs) / l.rate) * 100) : 0);
   const { estDelivery, driveHours } = estimateTiming(l.pickupDate, l.miles);
   const destMkt = l.market?.score != null ? Math.round(l.market.score) : null;
-  const marginColor = marginPct >= 30 ? "stat-success" : marginPct >= 10 ? "stat-warn" : "stat-danger";
+  const marginColor = marginPct >= 45 ? "text-green-400" : marginPct >= 30 ? "text-amber" : "text-red-400";
   const blocked = !!blockedByRoute;
 
   return (
@@ -73,26 +76,43 @@ export function LoadCard({
           ? { border: "2px solid #F5B301", boxShadow: "0 0 0 1px rgba(245,179,1,0.15)" }
           : undefined
       }
-      className={`card p-4 transition-colors ${blocked ? "cursor-not-allowed" : "cursor-pointer"} ${
-        selected && !blocked ? "" : "border border-ink-700 hover:border-ink-600"
-      }`}
+      className={`rounded-xl p-4 transition-colors relative ${
+        blocked
+          ? "bg-red-950/30 border border-red-800/50 cursor-not-allowed"
+          : "card border border-ink-700 hover:border-ink-600 cursor-pointer"
+      } ${selected && !blocked ? "" : ""}`}
     >
-      {blocked && (
-        <span className="inline-flex items-center gap-1 bg-red-950 text-red-400 text-[10px] font-semibold px-2 py-0.5 rounded-md mb-2">
-          🚫 Conflict
-        </span>
-      )}
-      <div className={`flex items-center justify-between gap-3 flex-wrap mb-2.5 ${blocked ? "opacity-60" : ""}`}>
+      {/* Rank + conflict badge row */}
+      <div className="flex items-center gap-2 mb-2">
+        {rank != null && (
+          <span
+            className={`text-[11px] font-bold px-2 py-0.5 rounded-md ${
+              blocked ? "bg-red-900/60 text-red-300" : "bg-ink-700 text-white/50"
+            }`}
+          >
+            #{rank}
+          </span>
+        )}
+        {blocked && (
+          <span className="inline-flex items-center gap-1 bg-red-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-md tracking-wide">
+            🚫 CONFLICT
+          </span>
+        )}
+        <span className="text-[10px] text-white/25 ml-auto">{l.loadRef}</span>
+      </div>
+
+      {/* Route + rate + button */}
+      <div className={`flex items-center justify-between gap-3 flex-wrap mb-3 ${blocked ? "opacity-70" : ""}`}>
         <div>
           <p className="font-semibold text-[15px]">
             {l.origin} <span className="text-white/40">→</span> {l.dest}
           </p>
-          <p className="text-xs text-white/50 mt-1">
+          <p className="text-xs text-white/50 mt-0.5">
             {l.equipment} · {l.miles} mi · pickup {l.pickupDate} · {l.broker}
           </p>
         </div>
         <div className="text-right">
-          <p className="text-amber font-bold text-lg">${l.rate.toLocaleString()}</p>
+          <p className="text-amber font-bold text-lg">${net.toLocaleString()}</p>
           {l.netPerMile != null && <p className="text-[11px] text-white/40">${l.netPerMile.toFixed(2)}/mi net</p>}
         </div>
         <button
@@ -101,37 +121,51 @@ export function LoadCard({
             e.stopPropagation();
             onViewAndAccept();
           }}
-          className="btn-primary whitespace-nowrap text-sm px-4.5 py-2.5"
+          className={`whitespace-nowrap text-sm px-4 py-2 rounded-lg font-semibold transition-colors ${
+            blocked
+              ? "bg-red-900/40 text-red-400/60 border border-red-800/30 cursor-not-allowed"
+              : "btn-primary"
+          }`}
         >
           {blocked ? "Unavailable" : "View and accept"}
         </button>
       </div>
 
-      <div className={`flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-white/50 border-t border-ink-700 pt-2 ${blocked ? "opacity-60" : ""}`}>
-        <span>
-          Delivery <b className="text-white/70 font-medium">{estDelivery}</b>
-        </span>
-        <span>
-          Drive <b className="text-white/70 font-medium">{driveHours.toFixed(1)}h</b>
-        </span>
-        <span>
-          Costs <b className="stat-danger font-medium">-${Math.round(costs).toLocaleString()}</b>
-        </span>
-        <span>
-          Dest mkt <b className="stat-warn font-medium">{destMkt != null ? `${destMkt}/100` : "—"}</b>
-        </span>
-        <span>
-          Margin <b className={`font-medium ${marginColor}`}>{marginPct}%</b>
-        </span>
+      {/* Inline cost breakdown — 4 stats matching old app layout */}
+      <div className={`grid grid-cols-4 gap-2 border-t pt-2 mb-2 ${blocked ? "border-red-800/30 opacity-70" : "border-ink-700"}`}>
+        <div>
+          <p className="text-[9px] text-white/40 uppercase tracking-wide mb-0.5">Offered</p>
+          <p className="text-[13px] font-semibold text-white">${l.rate.toLocaleString()}</p>
+        </div>
+        <div>
+          <p className="text-[9px] text-white/40 uppercase tracking-wide mb-0.5">Costs</p>
+          <p className="text-[13px] font-semibold text-red-400">-${Math.round(costs).toLocaleString()}</p>
+        </div>
+        <div>
+          <p className="text-[9px] text-white/40 uppercase tracking-wide mb-0.5">Dest mkt</p>
+          <p className="text-[13px] font-semibold text-amber">{destMkt != null ? `${destMkt}/100` : "—"}</p>
+        </div>
+        <div>
+          <p className="text-[9px] text-white/40 uppercase tracking-wide mb-0.5">Net margin</p>
+          <p className={`text-[13px] font-semibold ${marginColor}`}>{marginPct}%</p>
+        </div>
       </div>
 
+      {/* Timing row */}
+      <div className={`flex flex-wrap gap-x-4 text-[11px] text-white/40 ${blocked ? "opacity-70" : ""}`}>
+        <span>Delivery <b className="text-white/60">{estDelivery}</b></span>
+        <span>Drive <b className="text-white/60">{driveHours.toFixed(1)}h</b></span>
+      </div>
+
+      {/* Conflict message */}
       {blocked && (
-        <div className="bg-red-950/40 border border-red-500/25 rounded-lg px-3 py-2 mt-3 text-xs text-red-300">
-          <b>Schedule conflict</b> — you're committed to {blockedByRoute} until {blockedUntil}. Accept button
-          disabled.
+        <div className="bg-red-900/30 border border-red-700/40 rounded-lg px-3 py-2 mt-3 text-xs text-red-300">
+          <b>Schedule conflict</b> — you're committed to {blockedByRoute}
+          {blockedUntil ? ` until ${blockedUntil}` : ""}. Accept button disabled.
         </div>
       )}
 
+      {/* AI suggestion */}
       {blocked && suggestion && (
         <button
           onClick={(e) => {
@@ -142,8 +176,7 @@ export function LoadCard({
         >
           <span className="text-amber font-medium">AI suggests instead:</span>{" "}
           <span className="text-white/70">
-            {suggestion.origin} → {suggestion.dest} on {suggestion.pickupDate} — nets ${suggestion.net.toLocaleString()} with no
-            conflict.
+            {suggestion.origin} → {suggestion.dest} on {suggestion.pickupDate} — nets ${suggestion.net.toLocaleString()} with no conflict.
           </span>{" "}
           <span className="text-amber underline">View →</span>
         </button>
